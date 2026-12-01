@@ -96,7 +96,7 @@ long calc_load_fold_active(struct rq *this_rq)
 /*
  * a1 = a0 * e + a * (1 - e)
  */
-static unsigned long
+unsigned long
 calc_load(unsigned long load, unsigned long exp, unsigned long active)
 {
 	unsigned long newload;
@@ -227,6 +227,9 @@ static long calc_load_fold_idle(void)
 	return delta;
 }
 
+#endif /* CONFIG_NO_HZ_COMMON */
+
+#if defined(CONFIG_NO_HZ_COMMON) || defined(CONFIG_PSI)
 /**
  * fixed_power_int - compute: x^n, in O(log n) time
  *
@@ -289,13 +292,15 @@ fixed_power_int(unsigned long x, unsigned int frac_bits, unsigned int n)
  *     S_n := \Sum x^i = -------------
  *             i=0          1 - x
  */
-static unsigned long
+unsigned long
 calc_load_n(unsigned long load, unsigned long exp,
 	    unsigned long active, unsigned int n)
 {
 	return calc_load(load, fixed_power_int(exp, FSHIFT, n), active);
 }
+#endif
 
+#ifdef CONFIG_NO_HZ_COMMON
 /*
  * NO_HZ can leave us missing all per-cpu ticks calling
  * calc_load_account_active(), but since an idle CPU folds its delta into

@@ -27,6 +27,10 @@ extern __read_mostly int scheduler_running;
 
 extern unsigned long calc_load_update;
 extern atomic_long_t calc_load_tasks;
+unsigned long calc_load(unsigned long load, unsigned long exp,
+			unsigned long active);
+unsigned long calc_load_n(unsigned long load, unsigned long exp,
+			  unsigned long active, unsigned int n);
 
 extern void calc_global_load_tick(struct rq *this_rq);
 
@@ -1103,6 +1107,12 @@ static inline void sched_ttwu_pending(void) { }
 
 #endif /* CONFIG_SMP */
 
+#include <linux/psi.h>
+#ifdef CONFIG_PSI
+static inline struct rq *__task_rq_lock(struct task_struct *p)
+	__acquires(rq->lock);
+static inline void __task_rq_unlock(struct rq *rq) __releases(rq->lock);
+#endif
 #include "stats.h"
 #include "auto_group.h"
 
