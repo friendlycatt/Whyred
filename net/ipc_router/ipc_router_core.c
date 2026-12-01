@@ -4311,8 +4311,8 @@ static int parse_devicetree(struct device_node *node)
 
 	key = "qcom,default-peripheral";
 	peripheral = of_get_property(node, key, NULL);
-	if (peripheral)
-		strlcpy(default_peripheral, peripheral, PIL_SUBSYSTEM_NAME_LEN);
+	 if (!strlen(default_peripheral))
+	  strlcpy(default_peripheral, "modem", PIL_SUBSYSTEM_NAME_LEN);
 
 	return 0;
 }
